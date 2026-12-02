@@ -2,6 +2,9 @@
 2026-10-8报销/
 报销单.xlsx
 
+# 截图脚本（一次性工具，不入库）
+docs/shot.js
+
 # 系统杂项
 Thumbs.db
 desktop.ini
