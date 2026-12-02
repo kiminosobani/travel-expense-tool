@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="ooJAVQrAKBdjilT9xDSbDd">
+<head data-page-node-id="aAdeTdHymYsJurDaEVs1ON">
+<meta charset="utf-8" data-page-node-id="sG85hV7loIE88Vla4lTzmP">
+<title>差旅报销单生成器</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, system-ui, sans-serif;
+    background: #f4f5f7;
+    color: #1f2328;
+    font-size: 13px;
+    line-height: 1.6;
+    padding-bottom: 78px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 20px 40px; }
+
+  header.top {
+    background: #fff; border-bottom: 1px solid #e3e5e8;
+    padding: 14px 0; margin-bottom: 18px;
+  }
+  header.top .wrap { padding-top: 0; padding-bottom: 0; display: flex; align-items: center; gap: 16px; }
+  header.top h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: .5px; }
+  header.top .sub { color: #8a9099; font-size: 12px; }
+
+  .card {
+    background: #fff; border: 1px solid #e3e5e8; border-radius: 10px;
+    margin-bottom: 16px; overflow: hidden;
+  }
+  .card > h2 {
+    font-size: 13px; font-weight: 600; margin: 0; padding: 11px 16px;
+    border-bottom: 1px solid #eef0f2; background: #fafbfc;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card > h2 .num {
+    width: 18px; height: 18px; border-radius: 50%; background: #1f6feb; color: #fff;
+    font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  }
+  .card > h2 .hint { font-weight: 400; color: #8a9099; font-size: 12px; margin-left: auto; }
+  .card-body { padding: 16px; }
+
+  label.f { display: block; }
+  label.f > span { display: block; font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+  input[type=text], input[type=date], input[type=number], select, textarea {
+    font-family: inherit; font-size: 13px; color: #1f2328;
+    border: 1px solid #d8dbe0; border-radius: 6px; padding: 6px 9px;
+    background: #fff; width: 100%; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #1f6feb; box-shadow: 0 0 0 3px rgba(31,111,235,.1); }
+  input:disabled { background: #f6f7f8; color: #8a9099; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .drop {
+    border: 1.5px dashed #c8ccd2; border-radius: 10px; background: #fbfcfd;
+    padding: 26px 20px; text-align: center; cursor: pointer; transition: .15s;
+  }
+  .drop:hover, .drop.over { border-color: #1f6feb; background: #f5f9ff; }
+  .drop .big { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .drop .small { font-size: 12px; color: #8a9099; }
+
+  .btn {
+    font-family: inherit; font-size: 13px; border-radius: 6px; padding: 7px 14px;
+    border: 1px solid #d8dbe0; background: #fff; color: #1f2328; cursor: pointer;
+    transition: .12s; white-space: nowrap;
+  }
+  .btn:hover { background: #f6f7f8; }
+  .btn.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  .btn.primary:hover { background: #1a5fd0; }
+  /* 总结产出：整套打印包（报销单页 + 概况页 + 发票），用深青绿跟普通按钮区分 */
+  .btn.final {
+    background: #0f766e; border-color: #0f766e; color: #fff; font-weight: 600;
+    padding: 7px 18px; box-shadow: 0 1px 3px rgba(15,118,110,.28);
+  }
+  .btn.final:hover { background: #0b5f59; border-color: #0b5f59; box-shadow: 0 2px 6px rgba(15,118,110,.32); }
+  .btn.ghost { border-color: transparent; background: transparent; color: #6b7280; padding: 4px 8px; }
+  .btn.ghost:hover { background: #f0f1f3; color: #1f2328; }
+  .btn.danger { color: #c0392b; border-color: transparent; background: transparent; padding: 4px 8px; }
+  .btn.danger:hover { background: #fdeceb; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  .inv {
+    border: 1px solid #e8eaed; border-radius: 8px; padding: 10px 12px; margin-bottom: 9px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 96px 30px; gap: 9px; align-items: end;
+    background: #fff;
+  }
+  .inv:last-child { margin-bottom: 0; }
+  .inv .k { font-size: 11px; color: #8a9099; display: block; margin-bottom: 2px; }
+  .inv input, .inv select { padding: 4px 7px; font-size: 12px; }
+  .inv .right { display: flex; align-items: center; justify-content: flex-end; }
+  .inv .dx { position: relative; display: flex; gap: 4px; }
+  .inv .dx > input { flex: 1; min-width: 0; }
+  .hist-btn {
+    flex: 0 0 24px; padding: 0; font-size: 11px; line-height: 1; color: #5a6472;
+    background: #f6f7f9; border: 1px solid #dfe3e8; border-radius: 6px; cursor: pointer;
+  }
+  .hist-btn:hover { background: #eef2f7; color: #1a56c4; }
+  .hist-menu {
+    position: fixed; z-index: 900; min-width: 128px;
+    max-height: 220px; overflow: auto; padding: 4px; background: #fff;
+    border: 1px solid #dfe3e8; border-radius: 8px; box-shadow: 0 6px 18px rgba(20, 30, 45, .13);
+  }
+  .hist-item {
+    display: block; width: 100%; text-align: left; padding: 5px 8px; font-size: 12px;
+    border: 0; border-radius: 6px; background: transparent; color: #2b323b; cursor: pointer;
+    white-space: nowrap;
+  }
+  .hist-item:hover { background: #eef4ff; color: #1a56c4; }
+  .hist-empty { font-size: 12px; color: #8a9099; padding: 6px 8px; }
+  .tag {
+    display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 4px;
+    background: #eef2f7; color: #47505c; line-height: 1.7;
+  }
+  .tag.train { background: #e8f0fe; color: #1a56c4; }
+  .tag.flight { background: #eae7fb; color: #5b46c8; }
+  .tag.didi, .tag.taxi { background: #e9f5ec; color: #2a7a45; }
+  .tag.hotel { background: #fdf0e6; color: #b05a1e; }
+  .tag.other { background: #f0f1f3; color: #555; }
+
+  table.tb { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.tb th {
+    background: #fafbfc; border: 1px solid #e8eaed; padding: 6px 6px;
+    font-weight: 500; color: #47505c; text-align: center; white-space: nowrap;
+  }
+  table.tb td { border: 1px solid #e8eaed; padding: 0; text-align: center; height: 28px; }
+  table.tb td input, table.tb td select {
+    border: 0; border-radius: 0; padding: 4px 5px; text-align: center;
+    background: transparent; height: 100%; font-size: 12px;
+  }
+  table.tb td input:focus, table.tb td select:focus { background: #f5f9ff; box-shadow: none; }
+  table.tb td.ro { color: #6b7280; background: #fbfcfd; }
+  table.tb tr.blank td { background: #fbfcfd; }
+  table.tb tr.blank td input { color: #b8bdc4; }
+
+  .sum { display: flex; gap: 24px; flex-wrap: wrap; }
+  .sum .item { min-width: 120px; }
+  .sum .item .lab { font-size: 11px; color: #8a9099; }
+  .sum .item .val { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .warn { color: #c0392b; }
+  .ok { color: #2a7a45; }
+
+  .pill { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: #eef2f7; color: #47505c; }
+  .pill.c1 { background: #fdecea; color: #b3261e; }
+  .pill.c2 { background: #fdf3e2; color: #92620d; }
+  .pill.c3 { background: #eef2f7; color: #47505c; }
+
+  .seg-row input, .seg-row select { padding: 4px 7px; font-size: 12px; }
+  .seg-row select { min-width: 92px; }
+
+  #bottom-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    background: #fff; border-top: 1px solid #e3e5e8; padding: 11px 0;
+    box-shadow: 0 -2px 10px rgba(0,0,0,.04);
+  }
+  #bottom-bar .wrap { display: flex; align-items: center; gap: 20px; row-gap: 8px; flex-wrap: wrap; padding-top: 0; padding-bottom: 0; }
+  #bottom-bar .total { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #bottom-bar .meta { font-size: 11px; color: #8a9099; }
+  #bottom-bar .sp { margin-left: auto; }
+
+  .empty { color: #9aa1a9; font-size: 12px; padding: 14px; text-align: center; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(12px);
+    background: #1f2328; color: #fff; padding: 9px 18px; border-radius: 8px; font-size: 12px;
+    opacity: 0; pointer-events: none; transition: .2s; z-index: 50; max-width: 80vw;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.err { background: #b3261e; }
+
+  .note { font-size: 12px; color: #6b7280; background: #fbfcfd; border: 1px solid #eef0f2;
+          border-radius: 6px; padding: 8px 11px; margin-top: 12px; }
+  .note b { color: #47505c; font-weight: 600; }
+  .note.warn { color: #b3261e; background: #fdf5f4; border-color: #f6d3cf; margin-top: 10px; }
+  .hide { display: none !important; }
+
+  /* ===== 报销单预览（还原 Excel 版式） ===== */
+  #pv { position: fixed; inset: 0; z-index: 60; background: rgba(20,24,28,.45);
+        display: flex; align-items: center; justify-content: center; padding: 22px; }
+  .pv-box { background: #fff; border-radius: 10px; width: min(1040px, 97vw); max-height: 93vh;
+            display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.22); }
+  .pv-tools { display: flex; align-items: center; gap: 10px; padding: 9px 14px;
+              border-bottom: 1px solid #eef0f2; background: #fafbfc; }
+  .pv-tools .t { font-size: 13px; font-weight: 600; }
+  .pv-tools .h { font-size: 12px; color: #8a9099; }
+  .pv-tools .sp { margin-left: auto; }
+  .pv-scroll { overflow: auto; padding: 18px; background: #eef0f2; }
+  .pv-sheet { background: #fff; padding: 14px 16px 18px; }
+
+  table.bs { width: 100%; border-collapse: collapse; table-layout: fixed;
+             font-family: "等线", "Microsoft YaHei", sans-serif; color: #111; }
+  table.bs td { border: 1px solid #1f2328; font-size: 12px; height: 30px;
+                text-align: center; vertical-align: middle; padding: 1px 3px;
+                overflow: hidden; white-space: nowrap; }
+  table.bs tr.title td { border: 0; font-size: 22px; font-weight: 700; letter-spacing: 6px;
+                         padding: 6px 0 12px; }
+  table.bs tr.date td { border: 0; font-size: 12px; text-align: right; padding: 0 2px 4px; }
+  table.bs tr.head td { background: #f7f8fa; font-size: 11px; font-weight: 600; height: 24px; }
+  table.bs td.l { text-align: left; padding-left: 5px; }
+  table.bs td.num { text-align: right; padding-right: 5px; font-variant-numeric: tabular-nums; }
+  table.bs td.big { font-size: 12px; letter-spacing: 1px; }
+  table.bs tr.blank td { color: #c4c9cf; }
+  table.bs tr.tot td { font-weight: 600; }
+  table.bs tr.sign td { border: 0; text-align: left; padding: 16px 2px 0; font-size: 12px; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body { padding: 0 !important; background: #fff !important; }
+    body > *:not(#pv) { display: none !important; }
+    #pv { position: static; display: block; background: none; padding: 0; }
+    .pv-box { width: auto; max-height: none; box-shadow: none; border-radius: 0; overflow: visible; }
+    .pv-tools { display: none !important; }
+    .pv-scroll { overflow: visible; padding: 0; background: #fff; }
+    .pv-sheet { padding: 0; }
+    table.bs td { font-size: 11px; height: 26px; }
+    table.bs tr.title td { font-size: 20px; }
+  }
+</style>
+</head>
+<body data-page-node-id="2s6F0pBOoEemwjBKIl6qvE">
+
+<header class="top" data-page-node-id="guPBMB3NF702CSsA4BDZEj">
+  <div class="wrap" data-page-node-id="Wic49IGOQ2P9zuAKcQDNVe">
+    <h1 data-page-node-id="azKVDtZaDu8f2XYCbSJZJH">差旅报销单生成器</h1>
+    <span class="sub" data-page-node-id="ZtdylqymqEc6oA2tbDw97S">发票 PDF 本地识别 → 填好报销单 + 合并发票打印页 · 不联网</span>
+  </div>
+</header>
+
+<div class="wrap" data-page-node-id="n5SIpJDkih9tZEpY7FB2gV">
+
+  <div class="card" data-page-node-id="PRQI1MoHQY9w5xdmbKDcat">
+    <h2 data-page-node-id="gBCrLHAruDulnnGXHKzRaA"><span class="num" data-page-node-id="A3GmdrpmIvEkgMRzA55NpQ">1</span>出差信息</h2>
+    <div class="card-body" data-page-node-id="0yTO4Em9liFg9xqPHR9KQF">
+      <div class="grid-5" data-page-node-id="QGsZn3BiYAND6MXsXKl21B">
+        <label class="f" data-page-node-id="ttmZq1keeoxDLnoL1lWtty"><span data-page-node-id="NIiio7daijjRZCUpAkXJK7">出差人</span><input type="text" id="f-who" placeholder="姓名" data-page-node-id="PtCUGlqRui78KhB5fH9f8y"></label>
+        <label class="f" data-page-node-id="tD11twlcInmTYi1NDgaGLF"><span data-page-node-id="4eTCFD9ji7UvBTWgyKVuGH">部门</span><input type="text" id="f-dept" placeholder="部门" data-page-node-id="HU3RQREeMtTW2VO9tWvnXF"></label>
+        <label class="f" data-page-node-id="wBR7ZSpQ1fnwZCQCLmpcCn"><span data-page-node-id="kIbWz8pwWiFico9CawQQjh">出差事由</span><input type="text" id="f-reason" placeholder="如 项目号 + 工作内容" data-page-node-id="xoFztHQmYcGwDxfGc1wT4P"></label>
+        <label class="f" data-page-node-id="EVXYTdZyMomCjKF1kwMFRP"><span data-page-node-id="f9HuiCt4M4dAQrBTHu1Pd4">职位档位</span>
+          <select id="f-pos" data-page-node-id="ljOAGMBhAPCs5aF29srH90">
+            <option value="白领" data-page-node-id="SIW2JI7v2ydGCzd0m5nbEl">白领</option>
+            <option value="中层" data-page-node-id="502F6h4R3GxNezABIR09so">中层</option>
+            <option value="高层" data-page-node-id="GZiCeFQzeCAJGpAX9MxTw6">高层</option>
+            <option value="蓝领" data-page-node-id="mSterzUTkKKOqWkLQLZFxz">蓝领</option>
+          </select>
+        </label>
+        <label class="f" data-page-node-id="reimbDateWrap"><span data-page-node-id="reimbDateLabel">报销日期</span><input type="date" id="f-rdate" data-page-node-id="reimbDateInput"></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-page-node-id="yrtQnejYSeYM4aDh2Y1L3K">
+    <h2 data-page-node-id="4O7VVQS6aC566okTt3ZgS4"><span class="num" data-page-node-id="YjUF0ikTZgQRdNBFryKYRk">2</span>发票<i class="hint" id="inv-hint" data-page-node-id="wZ9MkDVxDUOS3KEttjXI7E">拖入 PDF，自动识别金额/日期/起终点</i></h2>
+    <div class="card-body" data-page-node-id="CqnAKhQmR2mbuTgtroEDff">
+      <div class="drop" id="drop" data-page-node-id="5KXzdsq91cxeQ81EIcz8FT">
+        <div class="big" data-page-node-id="rANWs4GvXCfTb8bpVIlIW9">拖入发票 PDF，或点击选择</div>
+        <div class="small" data-page-node-id="DvUa2IsC5eikIHN32MlFwd">支持 铁路电子客票 · 滴滴/曹操电子发票 · 滴滴行程单 · 酒店发票 · 机票行程单 · 汽车（大巴）客票 · 出差申请流程（可多选、可多页）· 12306 发票 zip 包（可直接拖）</div>
+      </div>
+      <input type="file" id="file" accept=".pdf" multiple class="hide" data-page-node-id="JRfWBrnakPGh9xSQLGNlgA">
+      <div class="btn-row" data-page-node-id="6S4aDMUQtu6WqlpQe9GRFZ">
+        <button class="btn" data-add="flight" data-page-node-id="Q1ppDOQzqk0jGzAKCrBTOl">+ 飞机（手动）</button>
+        <button class="btn" data-add="bus" data-page-node-id="Q1ppDOQzqk0jGzAKCrBTPm">+ 大巴（手动）</button>
+        <button class="btn" data-add="taxi" data-page-node-id="djC4anjqgTn8Z26bypKAt3">+ 纸质出租车票</button>
+        <button class="btn" data-add="hotel" data-page-node-id="9s5ZbrbznJpLEiUlbKKh1M">+ 手工住宿</button>
+        <button class="btn" data-add="other" data-page-node-id="kuEAUA1EO7EaSHYiSaXTSW">+ 其他费用</button>
+      </div>
+      <div id="inv-list" style="margin-top:14px" data-page-node-id="6Mojj8yhqQgKDB9SoPbr7i"></div>
+    </div>
+  </div>
+
+  <div class="card" data-page-node-id="axW1AebX4MHv3R1nSiKy4l">
+    <h2 data-page-node-id="aDYEV67DBOq3wAkz0c0cFD"><span class="num" data-page-node-id="eaTEaSHWMqtLx0ABuDk8Dw">3</span>行程与补贴<i class="hint" data-page-node-id="Y7hPmHVzqM2OoaNg9H6cR2">按到达日到离开日计算，跨周末计入</i></h2>
+    <div class="card-body" data-page-node-id="u4p4GYYEbBwLI2eSO4V0Rf">
+      <div id="seg-box" data-page-node-id="3NZqDObLq0ojU9QTEFNV4j"></div>
+      <div class="sum" id="subsidy-sum" style="margin-top:16px" data-page-node-id="2Q3g6FFCAVrJltwd2mstUe"></div>
+      <div class="note" id="seg-note" data-page-node-id="jThQz9q5uSa8NhfW5S4m74"></div>
+    </div>
+  </div>
+
+  <div class="card" data-page-node-id="caaEiUsj1DWJPD8WNIMKaL">
+    <h2 data-page-node-id="aHHtF3ZkN5ZeWcFYzsrCnI"><span class="num" data-page-node-id="Lrb0BqDIOUTe00DMF4Gfc6">4</span>报销单预览<i class="hint" data-page-node-id="lFUYOvX5xRZDReBF7rrdXv">12 行明细，可直接改</i></h2>
+    <div class="card-body" data-page-node-id="ewbKnphDckjQmCs50KI45H">
+      <table class="tb" id="form-table" data-page-node-id="D0qZy6V0iNHaJ2shuWvm1N"></table>
+      <div class="solve-row btn-row" id="form-actions" data-page-node-id="Z8FHII8SaNNdy4LcT0SvUj"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>出差申请<i class="hint" id="apply-hint">拖入「出差申请流程」PDF 自动识别</i></h2>
+    <div class="card-body">
+      <div id="apply-box"></div>
+    </div>
+  </div>
+
+  <div class="card" data-page-node-id="uYMJ1k1ZxsOIYwF1Xgxeiy">
+    <h2 data-page-node-id="p1LT3NEz43vsvmHdGHCtRx"><span class="num" data-page-node-id="NXsACZKd1HLKHzA4RUlclR">6</span>出差概况<i class="hint" data-page-node-id="cqGTWHKbhoH0K913uEUpva">随报销单一起生成</i></h2>
+    <div class="card-body" data-page-node-id="rDF8ewmlKak8OhmlaDfd61">
+      <table class="tb" id="gk-table" data-page-node-id="lwYvs2IFkOvcc0Ar4iyZOD"></table>
+      <div class="btn-row" data-page-node-id="CbYYlfAPqw96JTAqGKbHNl"><button class="btn" id="gk-add" data-page-node-id="vGmA7zekvREyLgBDJ7xqCO">+ 加一行</button></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="bottom-bar" data-page-node-id="sHmEqtvGWCqHAgEdIFBSVw">
+  <div class="wrap" data-page-node-id="a50qwfY7tqK0LCy6fP4oMf">
+    <div data-page-node-id="YTYyRXNdnnDcZ1ckEzAWPE">
+      <div class="meta" data-page-node-id="X6xCIi3JFyJ6DVp2A49Bnz">报销合计</div>
+      <div class="total" id="grand-total" data-page-node-id="mOUe9jG2xB7WBgC8Cphm4A">¥0.00</div>
+    </div>
+    <div data-page-node-id="r9QFml0bn6Si5eAtGHjW4b">
+      <div class="meta" data-page-node-id="36EtV379D0OtrsY2fFcA8K">交通 · 其他</div>
+      <div id="grand-split" style="font-variant-numeric:tabular-nums" data-page-node-id="jpEd1dBtqx5qwYGQZvdY80">0.00 · 0.00</div>
+    </div>
+    <div class="sp" data-page-node-id="LBtJyec876m9z0ZHgUMZjZ"></div>
+    <button class="btn" id="btn-reset" data-page-node-id="K4hrOg8WI7NrzUS27LXVQh">清空</button>
+    <button class="btn" id="btn-preview">报销单预览</button>
+    <button class="btn" id="btn-gk" data-page-node-id="DkAnBDnHarLAlj7Fyrj9O1">生成出差概况</button>
+    <button class="btn primary" id="btn-export" data-page-node-id="AWNsbVGz5vK8agwPqGgE5M">生成报销单</button>
+    <button class="btn final" id="btn-invpdf" title="总结产出：一份可打印的完整 PDF —— 第 1 页报销单、第 2 页出差概况，之后是发票（A4 上下两张）和原件">合并发票 PDF</button>
+  </div>
+</div>
+
+<div id="toast" data-page-node-id="QZO9SsirzQtGNhUIcKs0tC"></div>
+
+<div id="pv" class="hide">
+  <div class="pv-box">
+    <div class="pv-tools">
+      <span class="t">报销单预览</span>
+      <span class="h">按模板版式还原，实际单元格以导出的 xlsx 为准</span>
+      <span class="sp"></span>
+      <button class="btn" id="pv-print">打印 / 存 PDF</button>
+      <button class="btn primary" id="pv-close">关闭</button>
+    </div>
+    <div class="pv-scroll"><div class="pv-sheet" id="pv-sheet"></div></div>
+  </div>
+</div>
+
+<script src="lib/pdf.worker.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="lib/exceljs.min.js"></script>
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/template-b64.js"></script>
+<script src="lib/cmaps-b64.js"></script>
+<script src="lib/app.js?v=20261126A"></script>
+</body>
+</html>
