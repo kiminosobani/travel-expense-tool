@@ -132,6 +132,16 @@
     background: transparent; height: 100%; font-size: 12px;
   }
   table.tb td input:focus, table.tb td select:focus { background: #f5f9ff; box-shadow: none; }
+  /* 占位提示压淡一点，别和真实内容混在一起看不清 */
+  table.tb td input::placeholder { color: #c4c9cf; opacity: 1; font-style: italic; }
+  /* 但出差概况那几列是空表让用户填的，占位字要能看出「这里还没填」，
+     所以做得更淡、更斜，填了字就是正常黑色 */
+  #gk-table td input::placeholder { color: #cdd2d8; opacity: 1; font-style: italic; }
+  /* 还没填字的格子：淡斜体占位 + 极浅黄底，一眼看出这格是空的；
+     一旦填了内容就变正常黑字、白底 */
+  #gk-table td.gk-empty { background: #fdfcf7; }
+  #gk-table td.gk-empty input { font-style: italic; }
+  #gk-table td input { font-style: normal; font-weight: 500; color: #1f2328; }
   table.tb td.ro { color: #6b7280; background: #fbfcfd; }
   table.tb tr.blank td { background: #fbfcfd; }
   table.tb tr.blank td input { color: #b8bdc4; }
