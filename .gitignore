@@ -8,6 +8,9 @@ docs/*.js
 docs/_*.html
 docs/merged-test.pdf
 
+# 打包产物（分发给同事用，1.9MB 的二进制没必要进仓库）
+*.zip
+
 # 系统杂项
 Thumbs.db
 desktop.ini
