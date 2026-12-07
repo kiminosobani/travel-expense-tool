@@ -85,13 +85,14 @@
 
   .inv {
     border: 1px solid #e8eaed; border-radius: 8px; padding: 10px 12px; margin-bottom: 9px;
-    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 96px 30px; gap: 9px; align-items: end;
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 112px auto; gap: 9px; align-items: end;
     background: #fff;
   }
   .inv:last-child { margin-bottom: 0; }
   .inv .k { font-size: 11px; color: #8a9099; display: block; margin-bottom: 2px; }
   .inv input, .inv select { padding: 4px 7px; font-size: 12px; }
-  .inv .right { display: flex; align-items: center; justify-content: flex-end; }
+  .inv .right { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+  .inv .right .btn { padding: 4px 8px; white-space: nowrap; }
   .inv .dx { position: relative; display: flex; gap: 4px; }
   .inv .dx > input { flex: 1; min-width: 0; }
   .hist-btn {
@@ -200,6 +201,18 @@
   .pv-scroll { overflow: auto; padding: 18px; background: #eef0f2; }
   .pv-sheet { background: #fff; padding: 14px 16px 18px; }
 
+  /* ===== 原件预览（内存里的票据 PDF） ===== */
+  #pinv { position: fixed; inset: 0; z-index: 62; background: rgba(20,24,28,.45);
+          display: flex; align-items: center; justify-content: center; padding: 22px; }
+  #pinv .pv-box { width: min(960px, 100%); }
+  #pinv-note { padding: 7px 14px; font-size: 12px; line-height: 1.6;
+               color: #8a5a12; background: #fff8e6; border-bottom: 1px solid #f0e2bd; }
+  #pinv-note.err { color: #b3261e; background: #fdf5f4; border-bottom-color: #f6d3cf; }
+  #pinv-canvas { display: block; margin: 0 auto; background: #fff;
+                 box-shadow: 0 2px 10px rgba(20,30,45,.16); }
+  #pinv-sel { font-size: 12px; padding: 4px 6px; max-width: 240px;
+              border: 1px solid #dfe3e8; border-radius: 6px; background: #fff; color: #2b323b; }
+
   table.bs { width: 100%; border-collapse: collapse; table-layout: fixed;
              font-family: "等线", "Microsoft YaHei", sans-serif; color: #111; }
   table.bs td { border: 1px solid #1f2328; font-size: 12px; height: 30px;
@@ -266,7 +279,7 @@
     <div class="card-body" data-page-node-id="CqnAKhQmR2mbuTgtroEDff">
       <div class="drop" id="drop" data-page-node-id="5KXzdsq91cxeQ81EIcz8FT">
         <div class="big" data-page-node-id="rANWs4GvXCfTb8bpVIlIW9">拖入发票 PDF，或点击选择</div>
-        <div class="small" data-page-node-id="DvUa2IsC5eikIHN32MlFwd">支持 铁路电子客票 · 滴滴/曹操电子发票 · 滴滴行程单 · 酒店发票 · 机票行程单 · 汽车（大巴）客票 · 出差申请流程（可多选、可多页）· 12306 发票 zip 包（可直接拖）</div>
+        <div class="small" data-page-node-id="DvUa2IsC5eikIHN32MlFwd">支持 铁路电子客票 · 滴滴/曹操电子发票 · 滴滴行程单 · 酒店发票 · 机票行程单 · 汽车（大巴）客票 · 出差申请流程（可多选、可多页）· （可直接拖）</div>
       </div>
       <input type="file" id="file" accept=".pdf" multiple class="hide" data-page-node-id="JRfWBrnakPGh9xSQLGNlgA">
       <div class="btn-row" data-page-node-id="6S4aDMUQtu6WqlpQe9GRFZ">
@@ -348,12 +361,29 @@
   </div>
 </div>
 
+<div id="pinv" class="hide">
+  <div class="pv-box">
+    <div class="pv-tools">
+      <span class="t" id="pinv-title">原件预览</span>
+      <span class="h" id="pinv-sub"></span>
+      <span class="sp"></span>
+      <select id="pinv-sel" class="hide" title="切换这条票据的其他原件"></select>
+      <button class="btn" id="pinv-prev" title="上一页（←）">上一页</button>
+      <button class="btn" id="pinv-next" title="下一页（→）">下一页</button>
+      <button class="btn" id="pinv-dl" title="下载这份原件，用系统阅读器打开可打印">下载原件</button>
+      <button class="btn primary" id="pinv-close">关闭</button>
+    </div>
+    <div id="pinv-note" class="hide"></div>
+    <div class="pv-scroll" id="pinv-scroll"><canvas id="pinv-canvas"></canvas></div>
+  </div>
+</div>
+
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/pdf.min.js"></script>
 <script src="lib/exceljs.min.js"></script>
 <script src="lib/pdf-lib.min.js"></script>
 <script src="lib/template-b64.js"></script>
 <script src="lib/cmaps-b64.js"></script>
-<script src="lib/app.js?v=20261126A"></script>
+<script src="lib/app.js?v=20261207A"></script>
 </body>
 </html>
