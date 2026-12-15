@@ -20,3 +20,8 @@ desktop.ini
 .DS_Store
 ~$*
 *.tmp
+
+# 桌面版（Electron）：源码留 app/ 三个文件，依赖和产物不入库
+app/node_modules/
+dist*/
+打包/exe*/

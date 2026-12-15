@@ -15,6 +15,16 @@
 
 ## 使用
 
+### 方式一：在线版
+
+直接打开即可使用（纯前端，票据不上传）：
+
+```
+https://kiminosobani.github.io/travel-expense-tool/
+```
+
+### 方式二：本地打开
+
 无需安装、无需联网，直接双击打开 `差旅报销工具.html` 即可。
 
 也可以起一个本地静态服务：
@@ -35,6 +45,7 @@ lib/pdf.worker.min.js
 lib/pdf-lib.min.js            PDF 合并/生成
 lib/template-b64.js           内置报销单 Excel 模板（base64 内嵌）
 lib/cmaps-b64.js              PDF 中文字体映射表
+.github/workflows/deploy-pages.yml   自动部署到 GitHub Pages
 docs/screenshot.png           界面截图
 ```
 
@@ -49,6 +60,10 @@ docs/screenshot.png           界面截图
 | `LOCAL_TRANS` | 市内交通额度，按职级 × 城市等级 |
 | `CITY1` / `CITY2` / `CITY_OTHER_4` | 城市等级分组 |
 | `ALIAS` | 县级市/区到所属地级市的映射 |
+
+## 部署
+
+推送到 `main` 分支会自动触发 GitHub Actions 构建并部署到 Pages（仓库 Settings → Pages → Source 为 GitHub Actions）。
 
 ## 说明
 
